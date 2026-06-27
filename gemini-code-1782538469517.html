@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>京都府公立高校入試 社会 究極攻略クイズ</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #f4f6f9; color: #333; padding: 12px;
+            display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+        }
+        .container { max-width: 500px; width: 100%; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-top: 8px; }
+        h1 { font-size: 17px; text-align: center; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 6px; margin-bottom: 12px; }
+        p.intro-text { color: #7f8c8d; font-weight: bold; margin-bottom: 16px; font-size: 12px; text-align: center; }
+        .meta-info { display: flex; justify-content: space-between; font-size: 12px; color: #7f8c8d; margin-bottom: 10px; font-weight: bold; }
+        .question-text { font-size: 14px; line-height: 1.5; margin-bottom: 12px; background: #fafafa; padding: 10px; border-left: 5px solid #3498db; border-radius: 4px; }
+        .data-box { background-color: #f8f9fa; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; white-space: pre-wrap; line-height: 1.4; }
+        button, .menu-btn, .option-btn, .submit-btn, .next-btn, .action-btn { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        .menu-btn { display: block; width: 100%; padding: 14px 10px; margin: 8px 0; font-size: 14px; font-weight: bold; color: white; border: none; border-radius: 8px; }
+        .menu-btn:disabled { background-color: #bdc3c7 !important; opacity: 0.6; }
+        .btn-mixed { background-color: #34495e; }
+        .btn-geo { background-color: #27ae60; }
+        .btn-hist { background-color: #2980b9; }
+        .btn-civ { background-color: #8e44ad; }
+        .btn-saved-wrong { background-color: #e74c3c; }
+        .wrong-list-container { margin-top: 16px; background: #fef9f9; border: 1px solid #fadbd8; border-radius: 8px; padding: 10px; text-align: left; }
+        .wrong-list-container h3 { font-size: 12px; color: #c0392b; border-bottom: 1px solid #f5b7b1; padding-bottom: 4px; margin-bottom: 6px; }
+        .wrong-item { display: flex; align-items: flex-start; gap: 6px; padding: 5px 0; border-bottom: 1px dashed #f5b7b1; font-size: 11px; }
+        .answer-area { margin: 12px 0; }
+        .answer-input { width: 100%; padding: 12px; font-size: 14px; border: 2px solid #bdc3c7; border-radius: 8px; margin-bottom: 8px; -webkit-appearance: none; }
+        .options-container { display: flex; flex-direction: column; gap: 8px; }
+        .option-btn { background: #fff; border: 2px solid #bdc3c7; padding: 12px; border-radius: 8px; font-size: 13px; text-align: left; width: 100%; }
+        .submit-btn, .next-btn { width: 100%; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; }
+        .submit-btn { background-color: #3498db; }
+        .next-btn { background-color: #e67e22; display: none; margin-top: 8px; }
+        .result-panel { margin-top: 10px; padding: 10px; border-radius: 8px; display: none; font-size: 13px; line-height: 1.4; }
+        .correct { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .incorrect { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .explanation-text { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(0,0,0,0.1); font-size: 12px; color: #2c3e50; }
+        .score-screen { display: none; text-align: center; }
+        .score-big { font-size: 22px; color: #e74c3c; font-weight: bold; margin: 10px 0; }
+        .breakdown { background: #f8f9fa; padding: 10px; border-radius: 8px; margin: 12px 0; text-align: left; }
+        .breakdown-item { display: flex; justify-content: space-between; margin: 6px 0; font-size: 12px; }
+        .chart-container { margin: 16px 0; position: relative; height: 160px; width: 100%; }
+        .action-btns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+        .action-btn { flex: 1; padding: 12px 6px; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; color: white; }
+        .btn-retry-wrong { background-color: #e74c3c; }
+        .btn-home { background-color: #2ecc71; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="menu-screen" class="menu-screen">
+        <h1>京都府公立高校入試 社会クイズ</h1>
+        <p class="intro-text">挑戦するモードを選択してください（各モード10問出題）</p>
+        
+        <button class="menu-btn btn-saved-wrong" id="saved-wrong-start-btn">🔥 以前間違えた問題を解き直す (<span id="saved-wrong-count">0</span>問)</button>
+        <button class="menu-btn btn-mixed" data-mode="混合">✨ 全分野混合モード (10問)</button>
+        <button class="menu-btn btn-geo" data-mode="地理">🌍 地理集中モード (10問)</button>
+        <button class="menu-btn btn-hist" data-mode="歴史">⚔️ 歴史集中モード (10問)</button>
+        <button class="menu-btn btn-civ" data-mode="公民">⚖️ 公民集中モード (10問)</button>
+
+        <div class="wrong-list-container" id="wrong-list-container" style="display: none;">
+            <h3>📋 弱点問題リスト</h3>
+            <div id="wrong-items-list"></div>
+        </div>
+    </div>
+
+    <div id="quiz-screen" style="display: none;">
+        <h1>社会クイズ <span id="mode-badge" style="font-size:11px; background:#bdc3c7; color:white; padding:2px 6px; border-radius:12px;"></span></h1>
+        <div class="meta-info">
+            <span id="question-number">第 1 問 / 10問</span>
+            <span id="question-genre" style="color:#3498db;">分野: 地理</span>
+        </div>
+        <div id="question-year" style="font-size: 11px; color: #95a5a6; margin-bottom: 4px;"></div>
+        
+        <div class="data-box" id="question-data-box" style="display:none;"></div>
+        <div class="question-text" id="question-content">問題文</div>
+        <div class="answer-area" id="answer-area"></div>
+        <div class="result-panel" id="result-message"></div>
+        
+        <button class="next-btn" id="next-button">次の問題へ ➔</button>
+    </div>
+
+    <div class="score-screen" id="score-screen">
+        <h2 id="result-title" style="font-size: 15px;">全問終了！お疲れ様でした。</h2>
+        <div class="score-big"><span id="final-score">0</span> / <span id="total-questions">10</span> 問 正解</div>
+        
+        <div class="breakdown" id="breakdown-box">
+            <h3 style="font-size:12px; margin-bottom:6px; color:#2c3e50;">📊 分野別正答率</h3>
+            <div class="breakdown-item"><span>🌍 地理:</span> <span id="geo-rate">0%</span></div>
+            <div class="breakdown-item"><span>⚔️ 歴史:</span> <span id="hist-rate">0%</span></div>
+            <div class="breakdown-item"><span>⚖️ 公民:</span> <span id="civ-rate">0%</span></div>
+        </div>
+
+        <div id="chart-section">
+            <h3 style="font-size:12px; text-align:left; color:#2c3e50;">📈 全体正答率の推移</h3>
+            <div class="chart-container"><canvas id="historyChart"></canvas></div>
+        </div>
+        
+        <div class="action-btns">
+            <button class="action-btn btn-retry-wrong" id="retry-wrong-btn">🔥 間違えた問題に再挑戦</button>
+            <button class="action-btn btn-home" id="home-btn">🏠 モード選択へ戻る</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const masterQuizData = [
+        { id: 1, year: "令和2年度 中期選抜", genre: "地理", type: "select", data: "【地図上の緯度・経度の特徴】\n・赤道は地球上で最も長い緯線である。\n・本初子午線が通るロンドンは経度0度である。", question: "地球上の位置関係について述べた文として、最も適切なものを次から選べ。", options: ["赤道は地球上で最も長い緯線である", "本初子午線は南アメリカ大陸の中央を通る", "すべての経線は赤道と平行に走っている", "東経135度の標準時子午線は京都府を通らない"], answer: "赤道は地球上で最も長い緯線である", explanation: "赤道は地球の自転軸に垂直な最大の円であり、最も長い緯線です。京都府には明石市と同じ東経135度線が通る地域が存在します。" },
+        { id: 2, year: "令和2年度 中期選抜", genre: "地理", type: "select", data: "【日本の気候の特徴】\n・日本海側：冬の降水量（雪）が極めて多い。\n・瀬戸内：年間を通じて降水量が少ない。", question: "冬に北西からの季節風の影響を受けて、日本海側で多くの雪や雨を降らせる「日本海側の気候」に該当する都市の降水量の特徴を選べ。", options: ["冬（12〜2月）の降水量が夏より非常に多い", "1年を通じて降水量が極めて少なく1000mm未満である", "夏の気温が35度を毎日超え、冬に雨が全く降らない", "年中、南東からの貿易風が吹き続けている"], answer: "冬（12〜2月）の降水量が夏より非常に多い", explanation: "日本海側の気候は、冬の北西季節風が日本海で水分を蓄え、山脈にぶつかることで多くの雪を降らせるため、冬の降水量が多くなります。" },
+        { id: 3, year: "令和3年度 中期選抜", genre: "地理", type: "write", data: "【オセアニアの統計】\n・主要輸出品目：1位 鉄鉱石、2位 ？？、3位 天然ガス\n・主な輸出相手国：1位 中国、2位 日本", question: "オーストラリアにおいて、中国や日本向けに大量に輸出されているエネルギー鉱物資源を、鉄鉱石ともう一つ漢字2字で書け。", accepted: ["石炭"], explanation: "オーストラリアは資源大国であり、東部で多く採掘される「石炭」や北西部の「鉄鉱石」の輸出が経済を支えています。" },
+        { id: 4, year: "令和4年度 中期選抜", genre: "地理", type: "write", data: "【南アメリカの資料】\n・世界最大の流域面積を誇る大河が流れる。\n・流域には広大な熱帯雨林（セルバ）が広がる。", question: "南アメリカ大陸を東に流れ、大西洋に注ぐ流域面積世界最大の河川の名前をカタカナで書け。", accepted: ["アマゾン川", "アマゾン"], explanation: "流域面積が世界最大の川は「アマゾン川」です。長さが世界一なのはアフリカのナイル川です。" },
+        { id: 5, year: "令和5年度 中期選抜", genre: "地理", type: "write", data: "【地球の陸地と海洋の比率】\n・地球全体の表面積における海洋と陸地の割合はおよそ7対3である。", question: "地球の表面における「陸地」の面積は、地球全体の表面積のおよそ何割にあたるか。「〇割」の形式で数字のみ（例：3）で書け。", accepted: ["3", "３"], explanation: "地球の陸地と海洋の面積比は「およそ3：7」です。したがって陸地全体の表面積に占める割合は約3割となります。" },
+        { id: 11, year: "令和2年度 中期選抜", genre: "歴史", type: "select", data: "【律令国家の形成】\n・701年：大宝律令の制定。\n・天皇を中心とする中央集権国家の仕組みが完成。", question: "701年に制定され、刑法にあたる「律」と行政法にあたる「令」からなる、日本の中央集権体制の基礎となった法律を選べ。", options: ["大宝律令", "十七条の憲法", "養老律令", "公事方御定書"], answer: "大宝律令", explanation: "701年に文武天皇のもとで完成した「大宝律令」により、日本は本格的な律令国家へと移行しました。" },
+        { id: 12, year: "令和2年度 中期選抜", genre: "歴史", type: "select", data: "【鎌倉時代の外交】\n・13世紀後半、元（モンゴル帝国）が日本に2度にわたって侵攻した（文永の役・弘安の役）。", question: "13世紀後半に、元が日本に攻めてきた出来事を何というか。", options: ["元寇", "白村江の戦い", "文禄・慶長の役", "刀伊の入寇"], answer: "元寇", explanation: "フビライ・ハン率いる元軍が日本に侵攻した事件を「元寇（蒙古襲来）」と呼びます。執権・北条時宗が防戦しました。" },
+        { id: 13, year: "令和3年度 中期選抜", genre: "歴史", type: "write", data: "【室町時代の文化】\n・足利義満が京都の北山に建てた、金箔を貼った建築物。\n・公家文化と武家文化が融合した北山文化の代表例。", question: "足利義満が京都の北山に建立した、鹿苑寺の有名な建築物の通称を漢字2字で書け。", accepted: ["金閣"], explanation: "足利義満が建てたのが「金閣（北山文化）」、後に足利義政が東山に建てたのが「銀閣（東山文化）」です。" },
+        { id: 21, year: "令和2年度 中期選抜", genre: "公民", type: "select", data: "【日本国憲法の三原則】\n1. 国民主権\n2. 基本的人権の尊重\n3. 平和主義", question: "日本国憲法第9条で、戦争の放棄、戦力の不保持、国の交戦権の否認を定めている憲法の基本原則を選べ。", options: ["平和主義", "国民主権", "基本的人権の尊重", "国会中心主義"], answer: "平和主義", explanation: "憲法第9条は「平和主義」を象徴する条文であり、徹底した不戦と戦力不保持を定めています。" },
+        { id: 22, year: "令和2年度 中期選抜", genre: "公民", type: "select", data: "【国会の地位】\n・憲法第41条：国会は「国の最高機関」であり、「国の一切の立法機関」である。", question: "日本国憲法において、国会に与えられている地位として正しい記述を選べ。", options: ["国の最高機関であり、唯一の立法機関である", "行政権の最高責任機関である", "違憲審査権を持つ最高裁判所である", "地方自治の最高意思決定機関である"], answer: "国の最高機関であり、唯一の立法機関である", explanation: "国会は憲法上、「国の最高機関」であり、国の法律を制定できる「唯一の立法機関」と定められています。" }
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let genreScores = {};
+    let currentWrongIds = [];
+    let myChart = null;
+
+    // pointerdownイベントを使い、スマホでの反応速度を最大化
+    function bindClick(element, callback) {
+        if (!element) return;
+        element.addEventListener("pointerdown", function(e) {
+            e.preventDefault();
+            callback.call(this, e);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        updateSavedWrongCount();
+        loadChartHistory();
+
+        document.querySelectorAll(".menu-screen .menu-btn[data-mode]").forEach(btn => {
+            bindClick(btn, function() {
+                startQuiz(this.getAttribute("data-mode"));
+            });
+        });
+
+        bindClick(document.getElementById("saved-wrong-start-btn"), startSavedWrongQuiz);
+        bindClick(document.getElementById("next-button"), nextQuestion);
+        bindClick(document.getElementById("retry-wrong-btn"), startCurrentWrongQuiz);
+        bindClick(document.getElementById("home-btn"), goHome);
+    });
+
+    function getSavedWrongIds() {
+        const data = localStorage.getItem("kyoto_social_wrongs_v3");
+        return data ? JSON.parse(data) : [];
+    }
+
+    function saveWrongIds(ids) {
+        localStorage.setItem("kyoto_social_wrongs_v3", JSON.stringify(ids));
+        updateSavedWrongCount();
+    }
+
+    function updateSavedWrongCount() {
+        const wrongs = getSavedWrongIds();
+        document.getElementById("saved-wrong-count").innerText = wrongs.length;
+        const btn = document.getElementById("saved-wrong-start-btn");
+        btn.disabled = (wrongs.length === 0);
+    }
+
+    function startQuiz(mode) {
+        document.getElementById("menu-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("mode-badge").innerText = mode;
+
+        let pool = (mode === "混合") ? [...masterQuizData] : masterQuizData.filter(q => q.genre === mode);
+        pool.sort(() => Math.random() - 0.5);
+        currentQuestions = pool.slice(0, 10);
+        initQuizSession();
+    }
+
+    function startSavedWrongQuiz() {
+        const wrongs = getSavedWrongIds();
+        if (wrongs.length === 0) return;
+        document.getElementById("menu-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("mode-badge").innerText = "弱点克服";
+        currentQuestions = masterQuizData.filter(q => wrongs.includes(q.id));
+        initQuizSession();
+    }
+
+    function startCurrentWrongQuiz() {
+        if (currentWrongIds.length === 0) return;
+        document.getElementById("score-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("mode-badge").innerText = "解き直し";
+        currentQuestions = masterQuizData.filter(q => currentWrongIds.includes(q.id));
+        initQuizSession();
+    }
+
+    function initQuizSession() {
+        currentIndex = 0; score = 0; currentWrongIds = [];
+        genreScores = { "地理": { correct: 0, total: 0 }, "歴史": { correct: 0, total: 0 }, "公民": { correct: 0, total: 0 } };
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = currentQuestions[currentIndex];
+        document.getElementById("question-number").innerText = `第 ${currentIndex + 1} 問 / ${currentQuestions.length}問`;
+        document.getElementById("question-genre").innerText = `分野: ${q.genre}`;
+        document.getElementById("question-year").innerText = q.year;
+        
+        const dataBox = document.getElementById("question-data-box");
+        if (q.data) { dataBox.style.display = "block"; dataBox.innerText = q.data; }
+        else { dataBox.style.display = "none"; }
+
+        document.getElementById("question-content").innerText = q.question;
+        const area = document.getElementById("answer-area"); area.innerHTML = "";
+        document.getElementById("result-message").style.display = "none";
+        document.getElementById("next-button").style.display = "none";
+
+        if (q.type === "select") {
+            const container = document.createElement("div");
+            container.className = "options-container";
+            q.options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn"; btn.innerText = opt;
+                bindClick(btn, function() { checkSelectAnswer(opt, btn); });
+                container.appendChild(btn);
+            });
+            area.appendChild(container);
+        } else {
+            const input = document.createElement("input");
+            input.type = "text"; input.className = "answer-input"; input.id = "text-answer-input"; input.placeholder = "ここに解答を入力";
+            const subBtn = document.createElement("button");
+            subBtn.className = "submit-btn"; subBtn.innerText = "解答を送信";
+            bindClick(subBtn, submitTextAnswer);
+            area.appendChild(input); area.appendChild(subBtn);
+        }
+    }
+
+    function checkSelectAnswer(selected, selectedBtn) {
+        const q = currentQuestions[currentIndex];
+        document.querySelectorAll(".option-btn").forEach(b => b.disabled = true);
+        genreScores[q.genre].total++;
+        const isCorrect = (selected === q.answer);
+        if (isCorrect) { selectedBtn.style.background = "#c3e6cb"; } 
+        else { selectedBtn.style.background = "#f5c6cb"; }
+        handleAnswerResult(isCorrect, q);
+    }
+
+    function submitTextAnswer() {
+        const input = document.getElementById("text-answer-input");
+        if (!input || input.disabled) return;
+        const ans = input.value.trim(); if (!ans) return;
+        input.disabled = true;
+        const q = currentQuestions[currentIndex];
+        genreScores[q.genre].total++;
+        const isCorrect = q.accepted.includes(ans);
+        handleAnswerResult(isCorrect, q);
+    }
+
+    function handleAnswerResult(isCorrect, q) {
+        const panel = document.getElementById("result-message");
+        panel.style.display = "block"; document.getElementById("next-button").style.display = "block";
+        if (isCorrect) {
+            score++; genreScores[q.genre].correct++; panel.className = "result-panel correct"; panel.innerHTML = `<strong>⭕ 正解！</strong>`;
+            let wrongs = getSavedWrongIds().filter(id => id !== q.id); saveWrongIds(wrongs);
+        } else {
+            currentWrongIds.push(q.id); panel.className = "result-panel incorrect";
+            let correctInfo = q.type === 'select' ? q.answer : q.accepted.join(' or ');
+            panel.innerHTML = `<strong>❌ 不正解...</strong><br>正解: <strong>${correctInfo}</strong>`;
+            let wrongs = getSavedWrongIds(); if (!wrongs.includes(q.id)) { wrongs.push(q.id); saveWrongIds(wrongs); }
+        }
+        const expDiv = document.createElement("div"); expDiv.className = "explanation-text"; expDiv.innerHTML = `<strong>💡 解説:</strong><br>${q.explanation}`;
+        panel.appendChild(expDiv);
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < currentQuestions.length) { showQuestion(); } 
+        else { showScoreScreen(); }
+    }
+
+    function showScoreScreen() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("score-screen").style.display = "block";
+        document.getElementById("final-score").innerText = score;
+        document.getElementById("total-questions").innerText = currentQuestions.length;
+        updateGenreRate("geo-rate", "地理"); updateGenreRate("hist-rate", "歴史"); updateGenreRate("civ-rate", "公民");
+        const retryBtn = document.getElementById("retry-wrong-btn");
+        retryBtn.style.display = (currentWrongIds.length === 0) ? "none" : "block";
+        saveHistory(Math.round((score / currentQuestions.length) * 100));
+    }
+
+    function updateGenreRate(elementId, genre) {
+        const data = genreScores[genre]; const el = document.getElementById(elementId);
+        if (data && data.total > 0) { el.innerText = `${Math.round((data.correct / data.total) * 100)}% (${data.correct}/${data.total})`; } 
+        else { el.innerText = "--"; }
+    }
+
+    function saveHistory(rate) {
+        let history = localStorage.getItem("kyoto_social_hist_v3");
+        history = history ? JSON.parse(history) : []; history.push({ rate: rate });
+        localStorage.setItem("kyoto_social_hist_v3", JSON.stringify(history));
+        drawChart(history);
+    }
+
+    function loadChartHistory() {
+        let history = localStorage.getItem("kyoto_social_hist_v3");
+        history = history ? JSON.parse(history) : []; if (history.length > 0) drawChart(history);
+    }
+
+    function drawChart(history) {
+        const ctx = document.getElementById('historyChart').getContext('2d');
+        const recent = history.slice(-10);
+        if (myChart) myChart.destroy();
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: recent.map((_, i) => `${i + 1}回`),
+                datasets: [{ label: '正答率 (%)', data: recent.map(h => h.rate), borderColor: '#e67e22', borderWidth: 2, tension: 0.1 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+        });
+    }
+
+    function goHome() {
+        document.getElementById("score-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("menu-screen").style.display = "block";
+        updateSavedWrongCount();
+    }
+</script>
+</body>
+</html>
